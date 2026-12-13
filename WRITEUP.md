@@ -1,40 +1,45 @@
-# Talent Market Scout Agent: Write-up
-*(Edit this in your own words before submitting. Everything here reflects the code as built.)*
+# Talent Market Scout Agent — Technical Write-up
 
-## Architecture
-A LangGraph `StateGraph` over a typed `ScoutState` (`state.py`). Inputs (role, location, optional details) feed
-`assess_request`, which produces a normalised `profile`. Planning outputs a `plan`; fetching fills `postings`
-(deduplicated, accumulating across broadenings), `api_total` and `relevant_count`. Analysis writes `extractions`
-(an append-reducer field, so parallel `Send` branches merge safely) and then `stats` and `facts`; the brief is written into `brief`.
-`qa`, `assumptions` and `warnings` are append-only audit trails that become the brief's run notes.
+## 1. Architecture
 
-Routing is done by conditional edges in the graph, not inside nodes: (1) clarify or skip, (2) enough postings, broaden,
-or continue (and `no_data` for fatal errors). I split **LLM labelling from deterministic computation**: the model
-labels postings; Python computes every number. That makes figures traceable and testable, and confidence tags
-reproducible (thresholds in `analysis.confidence_for`: High ≥30 postings and ≥0.6 consistency; Medium ≥10 and ≥0.3).
-I chose these because below ~10 postings a median/percentage is easily swung by one posting, and ~30 is a common
-rule-of-thumb for stable proportions. They are judgement calls, not tuned values.
+Talent Market Scout is a LangGraph-based agent that generates evidence-based talent market briefs using job posting data.
 
-## Human-in-the-loop
-`assess_request` decides whether the request is ambiguous. If so, `clarify` calls `interrupt({questions})`; the
-checkpointer (`MemorySaver`) stores state under the `thread_id`. The caller (CLI/Streamlit) shows the questions and
-resumes with `graph.invoke(Command(resume=answers), same_thread_config)`. The node re-executes from its start, `interrupt()`
-returns the answers, they're appended to `qa`, and control goes back to `assess_request`, which can ask again once
-(max 2 rounds) before proceeding with explicitly recorded assumptions. This handles vague answers without looping forever.
-An optional second pause lets the user approve or edit the search plan.
+The workflow uses a typed `ScoutState` and separates the process into request assessment, planning, fetching, analysis, and brief generation. Adzuna provides job posting data, while Google Gemini supports request understanding, search planning, relevance assessment, and information extraction.
 
-## Failure modes (honest)
-- Adzuna gives short description snippets, so skills are under-counted; shares are lower bounds.
-- The fetched set is the API's top results, not a random sample, so employer concentration and skill shares are biased.
-- Relevance and skill extraction rely on the LLM; borderline titles can be misclassified and skill naming can still
-  vary beyond my alias list (no fuzzy merging).
-- The hiring outlook has no supply-side data; it is a demand-side inference and can be wrong, which the brief states.
-- Salary: pay disclosure is low in many markets, hourly-vs-annual detection is a threshold heuristic, and there is no FX conversion.
-- The "enough postings?" check uses a cheap title-token match, which can disagree with the LLM's later relevance labels.
-- In the no-data case the schema forces one of three outlooks, so I return "Hard to fill" labelled *provisional*; this is a compromise.
-- `MemorySaver` loses paused runs on restart. Tests stub the LLM, so prompt quality is only verified by manual runs.
+The system separates LLM-based interpretation from deterministic computation: the model identifies relevant information, while Python calculates posting counts, employer concentration, salary statistics, skill frequencies, and confidence levels. This makes numerical results reproducible and easier to test.
 
-## What's next
-Long-term memory via a LangGraph `Store` (remember currency/location preferences); fetch full job descriptions or use a second
-source for richer skills; FX conversion; evaluation set of roles with hand-labelled relevance to measure precision; a
-persistent checkpointer (SQLite/Postgres) and deployment; streaming progress to the UI; fuzzy skill normalisation.
+## 2. Human-in-the-Loop
+
+Ambiguous requests trigger a clarification step using LangGraph's `interrupt()` mechanism. The graph pauses, presents questions to the user, and resumes using the same thread configuration after receiving answers.
+
+Clarifications and assumptions are recorded in the run notes. The system limits clarification rounds to prevent endless loops. Users can also review or modify the proposed search plan when the optional approval step is enabled.
+
+## 3. Data Processing and Reliability
+
+- Job postings are deduplicated before analysis.
+- Relevant postings are separated from the broader fetched set.
+- Salary calculations use employer-disclosed values; API-estimated salaries are excluded.
+- Hourly and annual salary values are handled using a heuristic.
+- Confidence labels communicate the strength of the available evidence.
+- Salary samples with fewer than 10 disclosed records are explicitly flagged as limited and directional.
+- Skill frequencies are treated as lower bounds because job descriptions may contain truncated snippets.
+- Hiring outlook is demand-side only; the system does not have candidate-supply or applicant data. When evidence is insufficient, it can return **Not assessed** rather than making an unsupported conclusion.
+
+If model-based tool calling fails, the system can use a deterministic title-variant fallback and records a warning so the limitation is visible in the report.
+
+## 4. Limitations and Failure Modes
+
+- Adzuna results are not a random sample of the entire job market.
+- Short descriptions can lead to under-extraction of skills.
+- LLM-based relevance classification and skill extraction may produce errors.
+- Salary disclosure is limited, and hourly-to-annual conversion relies on a heuristic.
+- No foreign-exchange conversion is currently implemented.
+- `MemorySaver` does not preserve paused runs after an application restart.
+- Tests use stubbed LLM responses, so real model quality also requires manual evaluation.
+
+## 5. Testing and Future Improvements
+
+The project currently has **9 passing tests** covering core graph and processing behaviour.
+
+Future improvements include persistent checkpointing with SQLite/PostgreSQL, richer job descriptions or additional data sources, currency conversion, fuzzy skill normalisation, a labelled evaluation dataset, and deployment with streaming progress updates.
+
