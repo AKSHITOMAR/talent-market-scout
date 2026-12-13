@@ -2,7 +2,7 @@
   {
     "type": "clarify",
     "questions": [
-      "What specific type of engineer (e.g., software, civil, mechanical)?",
+      "What specific type of engineer (e.g., Software, Civil, Mechanical)?",
       "Which city or metro area in Texas?"
     ],
     "round": 1

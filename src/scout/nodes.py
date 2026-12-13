@@ -273,6 +273,11 @@ def aggregate(state):
         warn.append(f"{s['n_dropped_outliers']} implausible salary values were dropped as outliers.")
     if s["n_predicted_ignored"]:
         warn.append(f"{s['n_predicted_ignored']} API-estimated (non-employer) salaries were ignored.")
+    if 0 < s["n_disclosed"] < 10:
+        warn.append(
+            f"Salary sample is small: only {s['n_disclosed']} employer-stated "
+            "salary records. Treat the salary range as directional, not representative."
+        )
     want = (state.get("currency") or state.get("profile", {}).get("currency") or "").upper()
     if want and want != stats["currency"]:
         warn.append(f"Requested currency {want} but postings are in {stats['currency']}; no FX conversion done.")
@@ -313,7 +318,10 @@ def write_brief(state):
     except StructuredOutputError as e:   # degrade to a facts-only brief rather than crash
         insights, lead, title = [], skill_opts[:5], (stats["titles"][0][0] if stats["titles"] else state["profile"]["role"])
         summary = "Automated narrative unavailable; the figures below are computed directly from postings."
-        outlook = HiringOutlook(rating="Competitive", reason="Default: narrative model failed; outlook not assessed.")
+        outlook = HiringOutlook(
+            rating="Not assessed",
+            reason="Narrative model failed; hiring outlook could not be reliably assessed."
+        )      
         state_w = [f"Brief writer failed ({e}); facts-only brief produced."]
         state = {**state, "warnings": state.get("warnings", []) + state_w}
     if not insights:  # guarantee every brief carries evidence-backed insights

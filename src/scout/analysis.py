@@ -59,28 +59,55 @@ def pctl(vals: list[float], q: int) -> float:
     return statistics.quantiles(vals, n=4, method="inclusive")[q - 1] if len(vals) > 1 else vals[0]
 
 
+
 def salary_stats(relevant: list[dict]) -> dict:
-    disclosed = [p for p in relevant if not p.get("salary_predicted")
-                 and (p.get("salary_min") or p.get("salary_max"))]
+    disclosed = [
+        p for p in relevant
+        if not p.get("salary_predicted")
+        and (p.get("salary_min") or p.get("salary_max"))
+    ]
+
     vals, hourly = [], 0
+
     for p in disclosed:
         r = annualise(p.get("salary_min"), p.get("salary_max"))
         if r:
-            vals.append(r[0]); hourly += r[1]
+            vals.append(r[0])
+            hourly += r[1]
+
     dropped = 0
-    if len(vals) >= 5:  # drop absurd outliers (data-entry errors) relative to the median
+
+    if len(vals) >= 5:
         med = statistics.median(vals)
         kept = [v for v in vals if med / 5 <= v <= med * 5]
-        dropped, vals = len(vals) - len(kept), kept
-    out = {"n_disclosed": len(vals), "n_dropped_outliers": dropped, "n_hourly_converted": hourly,
-           "disclosure_rate": (len(disclosed) / len(relevant)) if relevant else 0.0,
-           "n_predicted_ignored": sum(1 for p in relevant if p.get("salary_predicted"))}
+        dropped = len(vals) - len(kept)
+        vals = kept
+
+    n_disclosed = len(vals)
+
+
+    out = {
+        "n_disclosed": n_disclosed,
+        "n_dropped_outliers": dropped,
+        "n_hourly_converted": hourly,
+        "disclosure_rate": (len(disclosed) / len(relevant)) if relevant else 0.0,
+        "n_predicted_ignored": sum(
+            1 for p in relevant if p.get("salary_predicted")
+        )
+    }
+
     if vals:
         med = statistics.median(vals)
         p25, p75 = pctl(vals, 1), pctl(vals, 3)
-        out.update(median=med, p25=p25, p75=p75,
-                   consistency=max(0.0, min(1.0, 1 - (p75 - p25) / med)) if med else 0.0)
+        out.update(
+            median=med,
+            p25=p25,
+            p75=p75,
+            consistency=max(0.0, min(1.0, 1 - (p75 - p25) / med)) if med else 0.0
+        )
+
     return out
+
 
 
 # ---------- recency / employers / skills ----------

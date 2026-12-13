@@ -47,9 +47,24 @@ You receive a JSON fact sheet computed from real job postings. Rules:
 - suggested_title: the best job title for the ad, chosen from / informed by `common_titles`.
 - lead_skills: 3-6 skills chosen ONLY from `skill_options`, ordered by importance.
 - outlook: choose exactly one and justify in one line citing a fact.
-    Favourable   = many postings, low employer concentration, modest skill demands, pay not unusual.
-    Competitive  = many employers chasing the same profile / heavy posting volume; ad quality and pay matter.
-    Hard to fill = few postings but demanding skill stack, premium pay, or niche market; expect long time-to-hire.
-  We have NO candidate-supply data: say this is inferred from demand-side signals.
+   Favourable   = strong demand-side activity with evidence supporting favourable hiring conditions.
+   Competitive  = strong demand-side activity with evidence of a demanding hiring environment.
+   Hard to fill = limited posting volume combined with clear evidence of specialised requirements.
+   Not assessed = insufficient evidence to determine a reliable hiring outlook.
+
+- We have NO candidate-supply or applicant data. Never claim that candidates face competition or that a role is difficult to fill without supporting evidence.
+- High posting volume and employer count indicate hiring activity, NOT candidate competition.
+- Never use low skill extraction percentages or low salary disclosure as proof that a role is hard to fill.
+- When evidence is insufficient, choose Not assessed.
+- Describe only demand-side evidence and clearly communicate uncertainty.
 - If evidence is thin (low n), say so plainly instead of overclaiming.
-- Descriptions are truncated snippets, so skill shares are LOWER BOUNDS. Never use a low skill share as evidence of "modest requirements" or to justify the outlook."""
+- Descriptions are truncated snippets, so skill shares are LOWER BOUNDS. Never use a low skill share as evidence of "modest requirements" or to justify the outlook.
+- Salary statistics based on fewer than 10 postings must be described as a small,
+  limited sample. Never present them as representative of the entire market.
+- Distinguish postings fetched, postings analysed, and relevant postings.
+  Never describe relevant postings as the total analysed.
+- High posting volume and employer count indicate hiring activity, NOT candidate
+  competition. We have no candidate-supply or applicant data.
+- For the outlook, describe only demand-side evidence. Do not claim that the
+  candidate market is competitive without candidate-supply evidence.
+- If a fact has low confidence, explicitly communicate that limitation."""
