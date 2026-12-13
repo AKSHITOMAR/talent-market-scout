@@ -1,0 +1,10 @@
+[
+  {
+    "type": "clarify",
+    "questions": [
+      "What specific type of engineer (e.g., software, civil, mechanical)?",
+      "Which city or metro area in Texas?"
+    ],
+    "round": 1
+  }
+]

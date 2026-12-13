@@ -1,0 +1,80 @@
+{
+  "role": "Data Analyst",
+  "location": "Bengaluru",
+  "generated_at": "2026-12-13T19:03:13+00:00",
+  "summary": "We analyzed 51 relevant Data Analyst postings in Bengaluru, with the jobs API reporting about 197 total matches. Evidence is thin for salary and specific skill mentions as only a small fraction of posts disclose them, indicating that descriptions are often truncated snippets.",
+  "insights": [
+    {
+      "fact_id": "volume",
+      "statement": "There were 51 relevant postings analysed out of about 197 total matches reported by the jobs API.",
+      "confidence": "High",
+      "postings_behind": 51
+    },
+    {
+      "fact_id": "recency",
+      "statement": "The median posting age is 9 days, with 71% posted in the last 14 days.",
+      "confidence": "High",
+      "postings_behind": 51
+    },
+    {
+      "fact_id": "employers",
+      "statement": "There are 44 distinct employers in the sample, with top hiring employers including Eurofins GSC IT DC, Target, Cisco, Smiths Detection, and Euromonitor.",
+      "confidence": "High",
+      "postings_behind": 51
+    },
+    {
+      "fact_id": "salary",
+      "statement": "Median annual pay is INR 1,450,000, with the middle 50% ranging from INR 1,100,000 to INR 1,600,000 based on 5 postings.",
+      "confidence": "Low",
+      "postings_behind": 5
+    },
+    {
+      "fact_id": "skill_1",
+      "statement": "SQL is requested in 8% of relevant postings, appearing in 4 of 51 jobs.",
+      "confidence": "Low",
+      "postings_behind": 4
+    },
+    {
+      "fact_id": "skill_2",
+      "statement": "Python is requested in 4% of relevant postings, appearing in 2 of 51 jobs.",
+      "confidence": "Low",
+      "postings_behind": 2
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": {
+      "low": 1100000.0,
+      "high": 1600000.0,
+      "median": 1450000.0,
+      "currency": "INR",
+      "period": "year",
+      "basis": "Middle 50% of 5 employer-stated salaries, annualised."
+    },
+    "top_skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "PL/SQL",
+      "SAS",
+      "PySpark"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Inferred from demand-side signals showing 197 total matches and active posting volume across 44 distinct employers."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "api_total_matches": 197,
+    "postings_fetched": 65,
+    "postings_analysed": 65,
+    "postings_relevant": 51,
+    "postings_with_disclosed_pay": 5,
+    "search_broadenings": 0,
+    "assumptions": [
+      "Interpreted Bangalore as Bengaluru, India."
+    ],
+    "warnings": []
+  }
+}

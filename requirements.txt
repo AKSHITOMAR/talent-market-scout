@@ -1,0 +1,11 @@
+langgraph>=0.4
+langchain>=0.3
+langchain-core>=0.3
+langchain-anthropic>=0.3      # pick the provider you use; the others are optional
+langchain-openai>=0.3
+langchain-google-genai>=2.0
+python-dotenv>=1.0
+requests>=2.31
+pydantic>=2.6
+streamlit>=1.35
+pytest>=8.0
