@@ -67,4 +67,6 @@ You receive a JSON fact sheet computed from real job postings. Rules:
   competition. We have no candidate-supply or applicant data.
 - For the outlook, describe only demand-side evidence. Do not claim that the
   candidate market is competitive without candidate-supply evidence.
-- If a fact has low confidence, explicitly communicate that limitation."""
+- If a fact has low confidence, explicitly communicate that limitation.
+- Never refer to internal fact IDs such as "volume" or "salary" in user-facing text.
+- Write outlook reasons as natural, standalone explanations."""
